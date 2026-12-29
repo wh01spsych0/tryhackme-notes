@@ -1,0 +1,21 @@
+# Windows PowerShell — Field Notes
+
+Short, practical notes from TryHackMe labs and Windows/SOC basics. Focus: *what it does*, *common traps*, and *when to use it*.
+
+## Context & Gotchas
+- **CMD vs PowerShell:** `is not recognized as an internal or external command` in a Remmina/RDP terminal usually means you are in `cmd.exe`, not `PS`. Switch with `powershell` or open **Windows PowerShell**.
+- **Local vs Remote Gallery:** `Find-Module` searches PowerShell Gallery for downloadable modules; `Get-Command` inspects commands actually available in your current session.
+- **Quotes in filters:** Avoid unnecessary quotes when filtering numeric/boolean properties in lab answers (`-gt`, `-eq`).
+
+## Core Cmdlets
+- **Discovery:**
+  - `Get-Command -Verb Remove` — list commands starting with `Remove` (no quotes).
+  - `Get-Help New-LocalUser -Examples` — usage examples (`Update-Help` if docs are missing and internet is available).
+- **Files & Filtering:**
+  - `Get-ChildItem | Where-Object { $_.Length -gt 100 }` — items larger than 100 bytes (`Select-String` searches file text, not `Length`).
+  - `Get-ChildItem -File | Where-Object { $_.Length -gt 100 }` — files only.
+- **Users & Identity:**
+  - `Get-LocalUser` — check local accounts and `Enabled` state (`True`/`False`).
+  - `Get-LocalUser | Where-Object { $_.Enabled -eq $true }` — quick filter for enabled accounts.
+- **Networking & Triage:**
+  - `Get-NetTCPConnection` — active TCP sockets; `OwningProcess` holds the PID to correlate with `Get-Process -Id <PID>`.
