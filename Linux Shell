@@ -1,0 +1,48 @@
+# Linux Shells & Bash Scripting — Field Notes
+
+Short, practical notes from TryHackMe labs and Linux/SOC basics. Focus: *what it does*, *common traps*, and *when to use it*.
+
+## Context & Gotchas
+- **Current vs installed shells:** `echo $SHELL` shows your configured login shell, while `/etc/shells` lists valid shells installed on the system. Switching with `zsh` only affects the current session; `chsh -s /usr/bin/zsh` changes the default.
+- **Why `./script.sh` is required:** Running `script.sh` without `./` searches `PATH`, not the current directory. Make the file executable first with `chmod +x script.sh`.
+- **Test quotes & spaces in Bash:** In `[ "$name" = "Stewart" ]`, spaces inside brackets and quotes around variables prevent word-splitting and empty-variable syntax errors.
+- **Empty quotes in scripts:** When editing a template script, replace empty `""` placeholders cleanly without leaving accidental spaces.
+- **Root access for log triage:** Low-priv users often miss restricted logs under `/var/log`; `sudo su` escalates to root for full inspection (use carefully).
+
+## Shells Comparison
+- **Bash (Bourne Again Shell):** Default on most Linux distros; broad script compatibility, `history` and arrow-key recall, basic tab completion, no built-in syntax highlighting or auto spell correction.
+- **Fish (Friendly Interactive Shell):** Most beginner-friendly; built-in syntax highlighting and auto spell correction, simpler syntax, more limited scripting compatibility than Bash.
+- **Zsh (Z Shell):** Modern shell with auto spell correction, heavy plugin/theme customization (`oh-my-zsh`), strong scripting, and slower startup if overloaded.
+
+## Basic Daily Commands (Cheat Sheet)
+- **Network & connectivity:**
+  - `ip a` — show network interfaces and local IP addresses (no dash before `a`).
+  - `ping -c 4 1.1.1.1` — check if a host/internet is reachable (`-c 4` stops after 4 packets).
+  - `curl -I https://example.com` — quick check of HTTP headers/status.
+  - `ss -tulnp` — list listening ports and which process owns them.
+- **Who & where:**
+  - `whoami` / `hostname` — current user and machine name.
+  - `uname -a` — OS kernel and architecture.
+  - `uptime` — how long the box has been up and load average.
+  - `df -h` / `free -h` — disk space and RAM in human-readable units.
+- **Files & navigation:**
+  - `ls -la` / `pwd` — files (including hidden dotfiles) and current path.
+  - `cd <dir>` / `cd -` — move into a directory or jump straight back to the previous one.
+  - `mkdir -p dir/sub` / `touch notes.txt` — create nested folders or an empty file.
+  - `cp` / `mv` / `rm` — copy, move/rename, or delete files (double-check paths before `rm -rf`).
+  - `cat` / `head` / `tail` / `grep "text" file.txt` — read, peek top/bottom, or search inside files.
+  - `clear` (or `Ctrl + L`) — wipe terminal clutter.
+
+## Core Shell & Scripting
+- **Shell inspection:**
+  - `echo $SHELL` / `cat /etc/shells` — verify active shell and available login shells.
+  - `chsh -s /usr/bin/zsh` — change default shell permanently.
+  - `history` — list previously run commands in the session.
+- **Script setup & execution:**
+  - `nano first_script.sh` / `#!/bin/bash` — create `.sh` file and pin the interpreter with a shebang.
+  - `chmod +x first_script.sh` — grant execute permission before running `./first_script.sh`.
+- **Building blocks:**
+  - **Variables & input:** `read name` captures input; `$name` expands it (`echo "Welcome, $name"`).
+  - **Loops:** `for i in {1..10}; do ... done` repeats blocks over ranges or lists.
+  - **Conditionals:** `if [ ... ]; then ... elif ...; else ... fi` branches logic (use `-eq` for numeric checks, `=` for strings, `&&` to combine).
+  - **Comments:** `# note` documents intent without affecting execution.
